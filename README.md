@@ -1,32 +1,44 @@
 # Non-Hydrostatic Internal Wave Spectrum
 
-This repository contains MATLAB Live Scripts and figures associated with the paper **"Toward a Universal Framework for the Internal Gravity Wave Spectrum"** by Leticia Fabre-Lima, Jeffrey Early, and Miles Sundermeyer. The paper is being submitted to the *Journal of Physical Oceanography* (JPO) in 2026.
-
-The paper develops an internal-wave spectral framework in horizontal wavenumber and vertical-mode space. Unlike the classical hydrostatic GM formulation, the model uses fixed-wavenumber non-hydrostatic vertical modes, allowing arbitrary stratification, vertical boundary effects, and multiple turning depths. The deformation radius of each mode is used as a practical indicator of the transition between hydrostatic and non-hydrostatic regimes.
-
-## Repository contents
-
-- `src/Paper_figures.mlx` - Main MATLAB Live Script used to initialize internal-wave spectrum models for idealized exponential stratification, Ocean Station PAPA, and the Agulhas region. It assigns a generalized energy spectrum, computes horizontal kinetic energy, vertical kinetic energy, and potential energy diagnostics, and generates comparison figures in depth, frequency, and horizontal wavenumber space.
-- `src/QuadraturePoints.mlx` - Supporting Live Script for examining quadrature points, mode-dependent deformation radius, and frequency behavior, with examples focused on mode 12.
-- `img/` - Exported paper figures, including non-hydrostatic regime maps, radius-of-deformation diagnostics, quadrature-point figures, and frequency/wavenumber spectra.
-
-## Main outputs
-
-The included figures summarize:
-
-- Differences between hydrostatic and non-hydrostatic behavior across horizontal wavelength and vertical mode number.
-- Mode-dependent radius of deformation and frequency diagnostics.
-- Vertical variance profiles of HKE, VKE, and PE for different stratifications.
-- Frequency spectra and horizontal wavenumber spectra for the example stations.
+This repository contains MATLAB plotting workflows and final figures for **A Generalized Nonhydrostatic Framework for the Oceanic Internal Gravity Wave Spectrum** by Leticia Fabre-Lima, Jeffrey Early, and Miles Sundermeyer.
 
 ## Requirements
 
-The scripts are MATLAB Live Scripts (`.mlx`). To reproduce the results, first install or add to your MATLAB path:
+- MATLAB R2024b or a compatible release.
+- [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum), including the `paper-revision-spectra` branch while its changes are under review.
+- [GLOceanKit](https://github.com/Energy-Pathways-Group/GLOceanKit) with its named-argument internal-mode solver interface, GLNumericalModelingKit, and Chebfun.
+- [VerticalModeAtlas](https://github.com/JeffreyEarly/vertical-mode-atlas) and its `VerticalModeAtlas-01.nc` data file.
 
-- [`InternalGravityWaveSpectrum`](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum)
+Add the dependencies to the MATLAB path before running the scripts.
 
-That repository contains the main model code and its own dependencies. Paths in the Live Scripts may need to be updated before running them on another machine.
+## Reproduce the revised figures
 
-## Notes
+Open `src/Paper_figures_revised.mlx` for the updated live-script workflow for the exponential, Northeast Pacific, and Agulhas profiles and the non-hydrostatic regime map. This is a copy of the live script used in the toolbox. Run the live script from the toolbox working directory and set its atlas and working-directory paths for your installation. The regime-map workflow includes manual placement of contour labels.
 
-This folder is intended as a compact companion repository for reproducing and documenting the paper figures, rather than a standalone MATLAB package. Start with `src/Paper_figures.mlx` to see the full figure workflow.
+For the frequency spectra, radial horizontal-wavenumber spectra, and the new towed slope and strain comparison, use the companion's launcher, which calls the current plotting functions in the toolbox.
+
+```matlab
+addpath('src')
+reproduceRevisedSpectra("path/to/InternalGravityWaveSpectrum", ...
+    "path/to/VerticalModeAtlas-01.nc")
+```
+
+The frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m), for the three stratification profiles. The towed slope and strain comparison uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m), a physical depth window of 69–117 m, and ten horizontal bins per decade for GM. The plotted wavelengths span 100 km to 50 m. Generated spectral data and the frequency/radial plots are stored under the toolbox's `data/` directory, and the two-band comparison is exported to its `img/` directory.
+
+`src/QuadraturePoints.mlx`, `src/quadraturePoints.m` and `src/quadraturePointsUp.m` provide the mode-structure and quadrature-point diagnostics for Fig. 1. The earlier live-script versions `src/Paper_figures.mlx` and `src/Paper_figures_fixed.mlx` record earlier plotting work.
+
+## Final manuscript figures
+
+The directory `revisions/img/` contains the figures used in the revised manuscript.
+
+| Figure | File |
+| --- | --- |
+| 1 | `Figure1-quadPoints+Lrmode12+freq_edited.png` |
+| 2 | `Figure2-nonHydroContours_pcolor.png` |
+| 3 | `Figure3-VerticalVariance.png` |
+| 4 | `FrequencySpectrum_allStations_NE_Pacific.pdf` |
+| 5 | `Figure4-HorizontalSpec_NE_Pacific.pdf` |
+| 6 | `slopeStrainHorizontalComparisonAtlasTwoBands_K100km_10m_nK300_nJ128_GMBinned10perDecade.png` |
+| Appendix | `FigureA1-StructureFunctionApproximations.png` |
+
+The Appendix structure-function comparison is provided as the final figure asset. The original plotting script for that figure is not included in the available source notebooks.

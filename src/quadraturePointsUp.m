@@ -140,6 +140,7 @@ end
 
 yticks(ytickVals)
 yticklabels([])
+xlabel("(Dimensionless)")
 
 title('$G^{j=12}_K$ for $\lambda = 100$ km', 'Interpreter', 'latex')
 
@@ -177,6 +178,7 @@ end
 
 yticks(ytickVals)
 yticklabels([])
+xlabel("(Dimensionless)")
 
 title('$G^{j=12}_K$ for $\lambda = 100$ m', 'Interpreter', 'latex')
 

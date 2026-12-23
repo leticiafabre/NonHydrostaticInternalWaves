@@ -1,7 +1,7 @@
 function reproduceRevisedSpectra(toolboxRoot, atlasFile)
-%REPRODUCEREVISEDSPECTRA Reproduce the revised manuscript's spectral plots.
-% Requires the toolbox's paper-revision-spectra branch (or its merged
-% successor), GLOceanKit, its dependencies, and VerticalModeAtlas on the path.
+%REPRODUCEREVISEDSPECTRA Reproduce the variance and spectral plots in Figs. 3–6.
+% Requires the toolbox with the mode-number spectrum, its internal mode
+% solver and dependencies, and VerticalModeAtlas on the path.
 % The generated figures and reusable caches are written in toolboxRoot.
 
 arguments
@@ -18,11 +18,13 @@ atlasFile = string(atlasInfo.Name);
 
 originalFolder = pwd;
 restoreFolder = onCleanup(@() cd(originalFolder));
+addpath(fileparts(mfilename('fullpath')))
 cd(toolboxRoot)
 addpath(fullfile(toolboxRoot, 'src'), fullfile(toolboxRoot, 'src', 'Example'))
 
-% Frequency and radial horizontal-wavenumber spectra (Figs. 4 and 5).
+% Use the same assigned modes for the variance profiles and spectra (Figs. 3–5).
 models = paperFigureModels(atlasFile=atlasFile);
+paperFigure3(models,fullfile('data','WKB','paperFigures45_K2000km_100m_nK256_nJ128','modeNumber'));
 paperFigures45(models);
 clear models
 

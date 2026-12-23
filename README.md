@@ -5,7 +5,7 @@ This repository contains MATLAB plotting workflows and final figures for **A Gen
 ## Requirements
 
 - MATLAB R2024b or a compatible release.
-- [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum), including the `paper-revision-spectra` branch while its changes are under review.
+- [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/08c900a5c8909cef12c5811fa33abed1aa843b16) with `modeNumberSpectrumBins`. The link points to the revision used for Figures 3–6.
 - [GLOceanKit](https://github.com/Energy-Pathways-Group/GLOceanKit) with its named-argument internal-mode solver interface, GLNumericalModelingKit, and Chebfun.
 - [VerticalModeAtlas](https://github.com/JeffreyEarly/vertical-mode-atlas) and its `VerticalModeAtlas-01.nc` data file.
 
@@ -15,7 +15,7 @@ Add the dependencies to the MATLAB path before running the scripts.
 
 Open `src/Paper_figures_revised.mlx` for the updated live-script workflow for the exponential, Northeast Pacific, and Agulhas profiles and the non-hydrostatic regime map. This is a copy of the live script used in the toolbox. Run the live script from the toolbox working directory and set its atlas and working-directory paths for your installation. The regime-map workflow includes manual placement of contour labels.
 
-For the frequency spectra, radial horizontal-wavenumber spectra, and the new towed slope and strain comparison, use the companion's launcher, which calls the current plotting functions in the toolbox.
+For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The revised spectrum uses mode number and the non-hydrostatic Jacobian with the original hydrostatic GM reference.
 
 ```matlab
 addpath('src')
@@ -23,7 +23,7 @@ reproduceRevisedSpectra("path/to/InternalGravityWaveSpectrum", ...
     "path/to/VerticalModeAtlas-01.nc")
 ```
 
-The frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m), for the three stratification profiles. The towed slope and strain comparison uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m), a physical depth window of 69–117 m, and ten horizontal bins per decade for GM. The plotted wavelengths span 100 km to 50 m. Generated spectral data and the frequency/radial plots are stored under the toolbox's `data/` directory, and the two-band comparison is exported to its `img/` directory.
+The variance profiles and frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m) for the three stratification profiles. The towed slope and strain comparison uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m), a physical depth window of 69–117 m, and ten horizontal bins per decade for GM. The plotted wavelengths span 100 km to 50 m. Generated spectral data and Figures 3–5 are stored in `modeNumber/` subdirectories under the toolbox's `data/WKB/` directory. Figure 6 is exported to its `img/` directory.
 
 `src/QuadraturePoints.mlx`, `src/quadraturePoints.m` and `src/quadraturePointsUp.m` provide the mode-structure and quadrature-point diagnostics for Fig. 1. The earlier live-script versions `src/Paper_figures.mlx` and `src/Paper_figures_fixed.mlx` record earlier plotting work.
 

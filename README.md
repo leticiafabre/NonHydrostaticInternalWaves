@@ -2,19 +2,38 @@
 
 This repository contains MATLAB plotting workflows and final figures for **A Generalized Nonhydrostatic Framework for the Oceanic Internal Gravity Wave Spectrum** by Leticia Fabre-Lima, Jeffrey Early, and Miles Sundermeyer.
 
-## Requirements
+## Reproduce all seven figures
 
-- MATLAB R2024b or a compatible release.
+Use MATLAB R2024b or later and a writable checkout of the revision branch. The first run needs HTTPS access to GitHub. From a terminal, clone this branch with
+
+```sh
+git clone --branch fix/figures-3-5 https://github.com/leticiafabre/NonHydrostaticInternalWaves.git
+```
+
+In MATLAB, set the current folder to the root of `NonHydrostaticInternalWaves` and run
+
+```matlab
+reproduceAllFigures
+```
+
+[reproduceAllFigures.m](reproduceAllFigures.m) downloads the three pinned MATLAB source archives below, adds them to the path for this run and writes the seven manuscript files to **`output/`** (four PNGs and three PDFs). The four stratification profiles are included. No separate toolbox installation, Vertical Mode Atlas download or manuscript checkout is needed.
+
+Allow tens of minutes for the first run. The launcher solves the vertical modes and computes the spectra. It stores the downloaded source and reusable numerical results under `.figure-cache/` in the checkout (about 375 MB in a MATLAB R2026b run using only base MATLAB). Subsequent runs can work offline. To repeat every solve, move `.figure-cache/` aside before running the command again. Both generated directories are ignored by Git.
+
+For a noninteractive run from the repository root, use `matlab -batch "reproduceAllFigures"`.
+
+## Pinned dependencies
+
 - [InternalGravityWaveSpectrum at `c6a3394`](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/c6a3394860cad646ade664b6687a4aff2ce1f12b) for Figures 3–6. This revision supports the archived profiles, `modeNumberSpectrumBins` and the `slopeJ` option in `gmSlopeStrainSpectra`. The earlier revision `08c900a` uses a different GM exponent in Figures 5 and 6.
-- [InternalModes](https://github.com/JeffreyEarly/internal-modes/tree/7b3b73f3d1a6da23831ce14a6cae84bd2c129b7c) and [Chebfun](https://github.com/JeffreyEarly/chebfun/tree/1fe01297a74d9ee765a466c3068b7fb474bee053) for the numerical mode solves. The spectrum toolbox also uses GLNumericalModelingKit.
+- [InternalModes](https://github.com/JeffreyEarly/internal-modes/tree/7b3b73f3d1a6da23831ce14a6cae84bd2c129b7c) and [Chebfun](https://github.com/JeffreyEarly/chebfun/tree/1fe01297a74d9ee765a466c3068b7fb474bee053) for the numerical mode solves.
 
-The four source stratifications are included here. **Neither VerticalModeAtlas nor the global NetCDF file is required to recompute any figure.** The archived results for [Figures 1 and 2](#reproduce-figures-1-and-2) and the [appendix figure](#reproduce-the-appendix-figure) can also be plotted with MATLAB alone.
+The archived results for [Figures 1 and 2](#reproduce-figures-1-and-2) and the [appendix figure](#reproduce-the-appendix-figure) can also be plotted with MATLAB alone, without downloading any dependencies.
 
 All manuscript figures use the WKB-stretched Chebyshev solver `InternalModesWKBSpectral` with a rigid lid, a free-slip bottom and fixed-wavenumber normalization. [paperModeSolver.m](src/private/paperModeSolver.m) sets these options for Figures 1, 2 and A1 and the quadrature diagnostics. Figures 3–6 use the same method through the linked spectrum toolbox. The WKBJ approximation in Figure A1 is a separate analytical comparison.
 
-## Recompute all seven figures
+## Use existing local dependencies
 
-Run these commands from the figure repository root. For a fresh calculation use a spectrum toolbox checkout with an empty or absent `data/WKB/` directory. Subsequent runs can reuse the mode solutions there.
+If you already have the pinned dependencies, you can run the individual workflows directly. Run these commands from the figure repository root. For a fresh calculation use a spectrum toolbox checkout with an empty or absent `data/WKB/` directory. Subsequent runs can reuse the mode solutions there.
 
 ```matlab
 addpath('src', 'path/to/internal-modes', 'path/to/chebfun')

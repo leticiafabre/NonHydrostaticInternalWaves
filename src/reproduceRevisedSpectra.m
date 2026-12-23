@@ -29,14 +29,7 @@ paperFigure3(models,fullfile('data','WKB','paperFigures45_K2000km_100m_nK256_nJ1
 paperFigures45(models);
 clear models
 
-% Towed slope and strain comparison (Fig. 6).
-if ~isfolder("img")
-    mkdir("img")
-end
-restrictedRadialOptions = struct('profile',profiles.survey,'nModes', 128, 'nK', 300, ...
-    'wavelengthLimits', [10, 100e3], ...
-    'displayWavelengthLimits', [50, 100e3], ...
-    'gmBinsPerDecade', 10);
-eval(fileread(fullfile(toolboxRoot, 'src', 'Example', 'exampleRestrictedRadial.m')));
+% Figure 6 uses the continuous GM reference and the numerical survey modes.
+paperFigure6("img",recompute=true,atlasFile=atlasFile,cacheDirectory=fullfile("data","WKB"));
 
 end

@@ -24,10 +24,10 @@ For a noninteractive run from the repository root, use `matlab -batch "reproduce
 
 ## Pinned dependencies
 
-- [InternalGravityWaveSpectrum at `c6a3394`](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/c6a3394860cad646ade664b6687a4aff2ce1f12b) for Figures 3–6. This revision supports the archived profiles, `modeNumberSpectrumBins` and the `slopeJ` option in `gmSlopeStrainSpectra`. The earlier revision `08c900a` uses a different GM exponent in Figures 5 and 6.
+- [InternalGravityWaveSpectrum at `c6a3394`](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/c6a3394860cad646ade664b6687a4aff2ce1f12b) for Figures 3–6. This revision supports the archived profiles, `modeNumberSpectrumBins` and the non-hydrostatic towed spectra. The continuous GM calculation for Figure 6 is in this repository.
 - [InternalModes](https://github.com/JeffreyEarly/internal-modes/tree/7b3b73f3d1a6da23831ce14a6cae84bd2c129b7c) and [Chebfun](https://github.com/JeffreyEarly/chebfun/tree/1fe01297a74d9ee765a466c3068b7fb474bee053) for the numerical mode solves.
 
-The archived results for [Figures 1 and 2](#reproduce-figures-1-and-2) and the [appendix figure](#reproduce-the-appendix-figure) can also be plotted with MATLAB alone, without downloading any dependencies.
+The archived results for [Figures 1 and 2](#reproduce-figures-1-and-2), [Figure 6](#reproduce-figures-36) and the [appendix figure](#reproduce-the-appendix-figure) can also be plotted with MATLAB alone, without downloading any dependencies.
 
 All manuscript figures use the WKB-stretched Chebyshev solver `InternalModesWKBSpectral` with a rigid lid, a free-slip bottom and fixed-wavenumber normalization. [paperModeSolver.m](src/private/paperModeSolver.m) sets these options for Figures 1, 2 and A1 and the quadrature diagnostics. Figures 3–6 use the same method through the linked spectrum toolbox. The WKBJ approximation in Figure A1 is a separate analytical comparison.
 
@@ -94,14 +94,18 @@ Both figures use 512 collocation points, a 4000 m water column at 33°N, and an 
 
 ## Reproduce Figures 3–6
 
-For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The hydrostatic GM reference and the non-hydrostatic model both use the modal factor $(j^2 + 9)^{-1}$, with $m_j = 1$ and $j_\ast = 3$. Each model uses its own dispersion relation and Jacobian.
+For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The hydrostatic GM reference and the non-hydrostatic model both use the Munk (1981) weighting $(j^2 + 9)^{-1}$, with $m_j = 1$ and $j_\ast = 3$. Figure 6 uses its continuous form for GM. Each model uses its own dispersion relation and Jacobian.
 
 ```matlab
 addpath('src', 'path/to/internal-modes', 'path/to/chebfun')
 reproduceRevisedSpectra("path/to/InternalGravityWaveSpectrum")
 ```
 
-The variance profiles and frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m) for the three stratification profiles. The towed slope and strain comparison uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m), a physical depth window of 69–117 m, and ten horizontal bins per decade for GM. The plotted wavelengths span 100 km to 50 m. Generated spectral data and Figures 3–5 are stored in `modeNumber/` subdirectories under the toolbox's `data/WKB/` directory. Figure 6 is exported to its `img/` directory.
+The variance profiles and frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m) for the three stratification profiles. Generated spectral data and Figures 3–5 are stored in `modeNumber/` subdirectories under the toolbox's `data/WKB/` directory.
+
+**Figure 6.** [paperFigure6.m](src/paperFigure6.m) uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m) for the non-hydrostatic model. The continuous hydrostatic GM reference uses $A(k_z) = (2/\pi) k_z^\ast/(k_z^2 + (k_z^\ast)^2)$ with $k_z^\ast = 3\pi N/(bN_0)$ and $N$ averaged over 69–117 m. The integral retains frequencies up to the maximum buoyancy frequency of the profile and vertical wavenumbers up to 0.1 cycles per meter. The phase-averaged GM waves and numerical modes use the same 48 m window, depth mean and first four positive Fourier bins. GM spectra are averaged in ten horizontal bins per decade. The plotted wavelengths span 100 km to 50 m.
+
+The launcher writes the figure and regenerated data to the toolbox's `img/` directory. To plot just Figure 6 from the [archived curves](revisions/data/Figure6-SlopeStrain.mat) with MATLAB alone, run `addpath('src')` and `paperFigure6("output")` from this repository. The `gm` and `nh` structures each contain an angular wavenumber grid `k` (rad/m) and `slope` and `strain` densities per rad/m. The first row is the depth mean and the second is the 10–48 m band.
 
 The original diagnostics and exploratory plots remain in `src/QuadraturePoints.mlx`, `src/quadraturePoints.m`, `src/quadraturePointsUp.m` and the `src/Paper_figures*.mlx` live scripts. The live scripts contain installation-specific paths and interactive plotting steps. The functions above generate the final figures without running those notebooks.
 

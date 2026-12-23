@@ -5,7 +5,7 @@ This repository contains MATLAB plotting workflows and final figures for **A Gen
 ## Requirements
 
 - MATLAB R2024b or a compatible release.
-- [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/08c900a5c8909cef12c5811fa33abed1aa843b16) with `modeNumberSpectrumBins`. The link points to the revision used for Figures 3–6.
+- [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum) with `modeNumberSpectrumBins` and the `slopeJ` option in `gmSlopeStrainSpectra`. The earlier revision `08c900a` uses a different GM exponent in Figures 5 and 6.
 - [InternalModes](https://github.com/JeffreyEarly/internal-modes/tree/7b3b73f3d1a6da23831ce14a6cae84bd2c129b7c) and [Chebfun](https://github.com/JeffreyEarly/chebfun/tree/1fe01297a74d9ee765a466c3068b7fb474bee053) for the numerical mode solves. The spectrum toolbox also uses GLNumericalModelingKit.
 - [VerticalModeAtlas](https://github.com/JeffreyEarly/vertical-mode-atlas) and its `VerticalModeAtlas-01.nc` data file.
 
@@ -39,7 +39,7 @@ Both figures use 512 collocation points, a 4000 m water column at 33°N, and an 
 
 ## Reproduce Figures 3–6
 
-For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The revised spectrum uses mode number and the non-hydrostatic Jacobian with the original hydrostatic GM reference.
+For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The hydrostatic GM reference and the non-hydrostatic model both use the modal factor $(j^2 + 9)^{-1}$, with $m_j = 1$ and $j_\ast = 3$. Each model uses its own dispersion relation and Jacobian.
 
 ```matlab
 addpath('src')

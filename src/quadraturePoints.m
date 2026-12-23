@@ -8,48 +8,23 @@ arguments
 end
 
 N = 264;
-N0 = 3*2*pi/3600;
-L_gm = 1300;
-rhoFunc = @(z) N0*N0*exp(2*z/L_gm);
-
-
-
-%[rhoFunc, ~, zIn] = InternalModes.StratificationProfileWithName('exponential');
-
-zIn = [-4000, 0];
-z = linspace(min(zIn),max(zIn),N+1);
-upperBoundary = UpperBoundary.rigidLid;
-normalization = Normalization.kConstant;
-
-
+z = linspace(-4000,0,N+1)';
 
 wavelength = 10.^(5:-0.2:2);
 k = (2*pi)./wavelength;
 z_g = zeros(nPoints,length(k));
+F = zeros(numel(z),numel(k));
+G = zeros(numel(z),numel(k));
+h = zeros(1,numel(k));
 
-
-
-for iK=1:length(k)    
-    
-    %Whey InternalModesWKBSpectral and not InternalModesSpectral
-    % What nEVP means? number of points in the eigenvalue problem
-    
-    im = InternalModesSpectral(N2=rhoFunc,zIn=zIn,zOut=z,latitude=33,nModes=N);
-    %im = InternalModesWKB(N2=rhoFunc,zIn=zIn,zOut=z,latitude=33,nModes=N);
-
-    [FiK,GiK,hiK,omegaiK] = im.ModesAtWavenumber(k(iK));
+im = paperModeSolver(z,N);
+for iK=1:length(k)
+    [FiK,GiK,hiK] = im.modesAtWavenumber(k(iK));
     F(:,iK)= FiK(:,nPoints-1);  
     G(:,iK)= GiK(:,nPoints-1);
     h(iK)=hiK(nPoints-1);
 
-    im.normalization = normalization;
-    im.upperBoundary = upperBoundary;  
-    
     z_g(:,iK) = im.GaussQuadraturePointsForModesAtWavenumber(nPoints,k(iK));
-    
-   % im = InternalModesSpectral(N2=rhoFunc,zIn=zIn,zOut=z_g,latitude=33,nModes=N);
-   % [FiK,GiK,hiK,omegaiK] = im.ModesAtWavenumber(k(iK)); %modes at quadrature points and not equally spaced
-
 end
 if nPoints==2
     mMax=diff(z_g,1);

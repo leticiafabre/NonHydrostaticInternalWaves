@@ -76,19 +76,14 @@ z_m = unique([z; linspace(z(1),0,1025)'; -10]);
 N = sqrt(N2fun(z_m));
 b = 1300;       % m
 N0 = 5.2e-3;    % rad/s
-g = 9.81;       % m/s^2
 j = (1:128)';
 H = (j + 3).^(-5/2);
 H = H / sum(H);
 
-% At omega = 0 the vertical equation is hydrostatic. Set f = 0 in the
-% fixed-K norm so that the weight is N^2/g and integral(F_j^2) = h_j.
-solver = InternalModesSpectral(N2=N2fun,zIn=z([1 end]),zOut=z_m,latitude=34.5, ...
-    rotationRate=0,g=g,nModes=numel(j),nEVP=1024);
-solver.upperBoundary = UpperBoundary.rigidLid;
-solver.lowerBoundary = LowerBoundary.freeSlip;
-solver.normalization = Normalization.kConstant;
-[F,G,h] = solver.modesAtFrequency(0);
+% Setting both K and f to zero recovers the appendix's hydrostatic
+% eigenproblem, with weight N^2/g and integral(F_j^2) = h_j.
+[solver,g] = paperModeSolver(z_m,numel(j),N2=N2fun,latitude=34.5,rotationRate=0,nEVP=1024);
+[F,G,h] = solver.modesAtWavenumber(0);
 PhiExact = b * (F.^2 * (H ./ h(:)));
 GammaExact = (N0^2 * b/g) * (G.^2 * H);
 

@@ -6,14 +6,38 @@ This repository contains MATLAB plotting workflows and final figures for **A Gen
 
 - MATLAB R2024b or a compatible release.
 - [InternalGravityWaveSpectrum](https://github.com/Energy-Pathways-Group/InternalGravityWaveSpectrum/tree/08c900a5c8909cef12c5811fa33abed1aa843b16) with `modeNumberSpectrumBins`. The link points to the revision used for Figures 3–6.
-- [GLOceanKit](https://github.com/Energy-Pathways-Group/GLOceanKit) with its named-argument internal-mode solver interface, GLNumericalModelingKit, and Chebfun.
+- [InternalModes](https://github.com/JeffreyEarly/internal-modes/tree/7b3b73f3d1a6da23831ce14a6cae84bd2c129b7c) and [Chebfun](https://github.com/JeffreyEarly/chebfun/tree/1fe01297a74d9ee765a466c3068b7fb474bee053) for the numerical mode solves. The spectrum toolbox also uses GLNumericalModelingKit.
 - [VerticalModeAtlas](https://github.com/JeffreyEarly/vertical-mode-atlas) and its `VerticalModeAtlas-01.nc` data file.
 
-Add the dependencies to the MATLAB path before running the scripts. The [appendix figure](#reproduce-the-appendix-figure) can be plotted with MATLAB alone.
+Add the dependencies for the figures you want to recompute to the MATLAB path. The archived data for [Figures 1 and 2](#reproduce-figures-1-and-2) and the [appendix figure](#reproduce-the-appendix-figure) can be plotted with MATLAB alone.
 
-## Reproduce the revised figures
+All manuscript figures use the WKB-stretched Chebyshev solver `InternalModesWKBSpectral` with a rigid lid, a free-slip bottom and fixed-wavenumber normalization. [paperModeSolver.m](src/private/paperModeSolver.m) sets these options for Figures 1, 2 and A1 and the quadrature diagnostics. Figures 3–6 use the same method through the linked spectrum toolbox. The WKBJ approximation in Figure A1 is a separate analytical comparison.
 
-Open `src/Paper_figures_revised.mlx` for the updated live-script workflow for the exponential, Northeast Pacific, and Agulhas profiles and the non-hydrostatic regime map. This is a copy of the live script used in the toolbox. Run the live script from the toolbox working directory and set its atlas and working-directory paths for your installation. The regime-map workflow includes manual placement of contour labels.
+## Reproduce Figures 1 and 2
+
+From the repository root, run these commands to generate both manuscript PNGs in `output/` from the numerical arrays in [revisions/data](revisions/data).
+
+```matlab
+addpath('src')
+paperFigure1("output")
+paperFigure2("output")
+```
+
+To solve both figures from the exponential profile, add the versions of InternalModes and Chebfun linked above. These commands write fresh MAT files alongside the PNGs. They require neither the atlas nor the spectrum toolbox.
+
+```matlab
+addpath('src', 'path/to/internal-modes', 'path/to/chebfun')
+paperFigure1("output", recompute=true)
+paperFigure2("output", recompute=true)
+```
+
+Both figures use 512 collocation points, a 4000 m water column at 33°N, and an exponential buoyancy frequency with surface value 3 cycles per hour and scale depth 1300 m.
+
+**Figure 1.** [paperFigure1.m](src/paperFigure1.m) combines the calculations from [QuadraturePoints.mlx](src/QuadraturePoints.mlx) and [quadraturePointsUp.m](src/quadraturePointsUp.m) with the five-panel layout. The 13 quadrature points include the boundaries and the 11 interior zeros of mode 12. Panel C uses 16 horizontal wavelengths and panel E uses 64, both from 100 km to 100 m. Both panels mark the approximate transition at 7.2 km. The deformation wavelength and frequency use the same equivalent depths and solver gravity of 9.81 m/s².
+
+**Figure 2.** [paperFigure2.m](src/paperFigure2.m) uses the same 128 modes and 256 radial wavenumbers as the exponential model in Figures 3–5. A separate solve at $K=0$ with rotation retained gives the reference depth $h_0^j$. The color field is $100|h_0^j-h_K^j|/h_K^j$. The script places each frequency label near the upper end of its visible contour and rotates it to match the local slope on the printed axes. The original [cmocean tempo table](https://github.com/matplotlib/cmocean/blob/59c35002c3aa5296b65d9646e52604c627441eb6/cmocean/rgb/tempo-rgb.txt) by Kristen M. Thyng is bundled with its [MIT license](src/private/cmocean/LICENSE.txt).
+
+## Reproduce Figures 3–6
 
 For the variance profiles, frequency spectra, radial horizontal-wavenumber spectra, and towed slope and strain comparison (Figs. 3–6), use the launcher below. The revised spectrum uses mode number and the non-hydrostatic Jacobian with the original hydrostatic GM reference.
 
@@ -25,7 +49,7 @@ reproduceRevisedSpectra("path/to/InternalGravityWaveSpectrum", ...
 
 The variance profiles and frequency and radial spectra use 128 vertical modes and 256 radial wavenumbers (2000 km to 100 m) for the three stratification profiles. The towed slope and strain comparison uses 128 vertical modes and 300 radial wavenumbers (100 km to 10 m), a physical depth window of 69–117 m, and ten horizontal bins per decade for GM. The plotted wavelengths span 100 km to 50 m. Generated spectral data and Figures 3–5 are stored in `modeNumber/` subdirectories under the toolbox's `data/WKB/` directory. Figure 6 is exported to its `img/` directory.
 
-`src/QuadraturePoints.mlx`, `src/quadraturePoints.m` and `src/quadraturePointsUp.m` provide the mode-structure and quadrature-point diagnostics for Fig. 1. The earlier live-script versions `src/Paper_figures.mlx` and `src/Paper_figures_fixed.mlx` record earlier plotting work.
+The original diagnostics and exploratory plots remain in `src/QuadraturePoints.mlx`, `src/quadraturePoints.m`, `src/quadraturePointsUp.m` and the `src/Paper_figures*.mlx` live scripts. The live scripts contain installation-specific paths and interactive plotting steps. The functions above generate the final figures without running those notebooks.
 
 ## Reproduce the appendix figure
 
@@ -43,7 +67,7 @@ addpath('src', 'path/to/vertical-mode-atlas', 'path/to/internal-modes', 'path/to
 paperFigureA1("output", atlasFile="path/to/VerticalModeAtlas-01.nc")
 ```
 
-The [original plotting script](https://github.com/JeffreyEarly/vertical-mode-atlas/blob/b6e1d1f39daf9433271249e1921c35fd2a1bd033/examples/ShowWKBModes.m) used the atlas's free-surface modes. The revised calculation takes only the stratification at 34.5°N, 69.5°W from the atlas. It interpolates $N^2$ linearly in depth and solves the hydrostatic eigenproblem with $G=0$ at both boundaries using `InternalModesSpectral` with 1024 collocation points. Setting the frequency and rotation rate to zero gives the hydrostatic equation and the $N^2/g$ normalization. The exact and WKBJ sums use the same weights $H(j) \propto (j + 3)^{-5/2}$ normalized over modes 1–128.
+The [original plotting script](https://github.com/JeffreyEarly/vertical-mode-atlas/blob/b6e1d1f39daf9433271249e1921c35fd2a1bd033/examples/ShowWKBModes.m) used the atlas's free-surface modes. The revised calculation takes only the stratification at 34.5°N, 69.5°W from the atlas. It interpolates $N^2$ linearly in depth and solves the hydrostatic eigenproblem with $G=0$ at both boundaries using 1024 stretched collocation points. Setting both $K$ and $f$ to zero gives the appendix's hydrostatic equation and the $N^2/g$ normalization. The exact and WKBJ sums use the same weights $H(j) \propto (j + 3)^{-5/2}$ normalized over modes 1–128.
 
 The CSV records $z$ in meters, $N$ in radians per second, and the eight dimensionless structure functions before division by the hydrostatic reference. The displacement ratios exclude the boundaries where $\Gamma=0$. With $N_0=5.2\times10^{-3}$ rad/s and $b=1300$ m, the GM-to-IGM ratio is $L_\xi/(N_0 b)\approx1.3638$ at every depth in both panels.
 

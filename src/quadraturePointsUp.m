@@ -35,19 +35,8 @@ end
 % Parameters
 % ========================================================
 N = 264;
-N0 = 3 * 2*pi/3600;
-L_gm = 1300;
-
-zIn = [-4000, 0];
-z = linspace(min(zIn), max(zIn), N+1);
-
-latitude = 33;
+z = linspace(-4000,0,N+1)';
 modeIndex = nPoints - 1;
-
-upperBoundary = UpperBoundary.rigidLid;
-normalization = Normalization.kConstant;
-
-rhoFunc = @(z) N0^2 * exp(2*z/L_gm);
 
 % Horizontal wavelengths and wavenumbers
 wavelength = 10.^(5:-0.2:2);   % 100 km to 100 m
@@ -66,19 +55,9 @@ h   = zeros(1, nK);
 % ========================================================
 % Compute modes and quadrature points
 % ========================================================
+im = paperModeSolver(z,N);
 for iK = 1:nK
-
-    im = InternalModesSpectral( ...
-        N2 = rhoFunc, ...
-        zIn = zIn, ...
-        zOut = z, ...
-        latitude = latitude, ...
-        nModes = N);
-
-    im.normalization = normalization;
-    im.upperBoundary = upperBoundary;
-
-    [FiK, GiK, hiK, ~] = im.ModesAtWavenumber(k(iK));
+    [FiK, GiK, hiK] = im.modesAtWavenumber(k(iK));
 
     F(:,iK) = FiK(:,modeIndex);
     G(:,iK) = GiK(:,modeIndex);

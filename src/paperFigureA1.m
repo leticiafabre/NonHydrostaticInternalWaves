@@ -79,7 +79,7 @@ N = sqrt(N2fun(z_m));
 b = 1300;       % m
 N0 = 5.2e-3;    % rad/s
 j = (1:128)';
-H = (j + 3).^(-5/2);
+H = 1./(j.^2 + 3^2);
 H = H / sum(H);
 
 % Setting both K and f to zero recovers the appendix's hydrostatic

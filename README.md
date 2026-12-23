@@ -102,7 +102,7 @@ addpath('src', 'path/to/internal-modes', 'path/to/chebfun')
 paperFigureA1("output", recompute=true)
 ```
 
-The [original plotting script](https://github.com/JeffreyEarly/vertical-mode-atlas/blob/b6e1d1f39daf9433271249e1921c35fd2a1bd033/examples/ShowWKBModes.m) used the atlas's free-surface modes. The revised calculation takes only the stratification at 34.5°N, 69.5°W from the atlas. It interpolates $N^2$ linearly in depth and solves the hydrostatic eigenproblem with $G=0$ at both boundaries using 1024 stretched collocation points. Setting both $K$ and $f$ to zero gives the appendix's hydrostatic equation and the $N^2/g$ normalization. The exact and WKBJ sums use the same weights $H(j) \propto (j + 3)^{-5/2}$ normalized over modes 1–128.
+The [original plotting script](https://github.com/JeffreyEarly/vertical-mode-atlas/blob/b6e1d1f39daf9433271249e1921c35fd2a1bd033/examples/ShowWKBModes.m) used the atlas's free-surface modes. The revised calculation takes only the stratification at 34.5°N, 69.5°W from the atlas. It interpolates $N^2$ linearly in depth and solves the hydrostatic eigenproblem with $G=0$ at both boundaries using 1024 stretched collocation points. Setting both $K$ and $f$ to zero gives the appendix's hydrostatic equation and the $N^2/g$ normalization. The exact and WKBJ sums use the same weights $H(j) \propto (j^2 + 9)^{-1}$ normalized over modes 1–128.
 
 The CSV records $z$ in meters, $N$ in radians per second, and the eight dimensionless structure functions before division by the hydrostatic reference. The displacement ratios exclude the boundaries where $\Gamma=0$. With $N_0=5.2\times10^{-3}$ rad/s and $b=1300$ m, the GM-to-IGM ratio is $L_\xi/(N_0 b)\approx1.3638$ at every depth in both panels.
 

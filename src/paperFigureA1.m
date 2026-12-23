@@ -1,16 +1,18 @@
 function fig = paperFigureA1(outputDirectory,options)
 % Reproduce the appendix comparison of vertical structure functions.
 %
-% By default, plot the archived profiles. Supply atlasFile to solve for
-% rigid-lid modes and export the profiles alongside the PNG and PDF.
-% Recomputing requires VerticalModeAtlas, InternalModes and Chebfun.
+% By default, plot the archived structure functions. Use recompute=true
+% to solve for rigid-lid modes from the archived stratification with
+% InternalModes and Chebfun. Supplying atlasFile reads the original atlas.
 %
 % - Parameter outputDirectory: folder for the regenerated figure
+% - Parameter recompute: recalculate the structure functions and export the CSV
 % - Parameter atlasFile: optional path to VerticalModeAtlas-01.nc
 % - Returns fig: figure containing the two panels of normalized profiles
 
 arguments (Input)
     outputDirectory (1,1) string = pwd
+    options.recompute (1,1) logical = false
     options.atlasFile (1,1) string = ""
 end
 arguments (Output)
@@ -21,13 +23,13 @@ profileFile = "FigureA1-StructureFunctions.csv";
 if ~isfolder(outputDirectory)
     mkdir(outputDirectory)
 end
-if options.atlasFile == ""
+if options.recompute || options.atlasFile ~= ""
+    sites = paperStratificationProfiles(options.atlasFile);
+    profiles = structureFunctions(sites.appendix);
+    writetable(profiles,fullfile(outputDirectory,profileFile))
+else
     repo = fileparts(fileparts(mfilename("fullpath")));
     profiles = readtable(fullfile(repo,"revisions","data",profileFile));
-else
-    mustBeFile(options.atlasFile)
-    profiles = atlasProfiles(options.atlasFile);
-    writetable(profiles,fullfile(outputDirectory,profileFile))
 end
 
 % The log axis starts at 10 m. Gamma vanishes at the bottom, where the
@@ -66,10 +68,10 @@ exportgraphics(fig,file+".png",Resolution=600)
 exportgraphics(fig,file+".pdf",ContentType="vector")
 end
 
-function profiles = atlasProfiles(atlasFile)
+function profiles = structureFunctions(site)
 % Use the atlas stratification only. Its stored modes have a free surface.
-atlas = VerticalModeAtlas(atlasFile);
-[N2,z] = atlas.N2(34.5,-69.5);
+N2 = site.N2;
+z = site.z;
 N2fun = @(q) interp1(z,N2,q,"linear","extrap");
 % Retain every atlas level and resolve the integrals between levels.
 z_m = unique([z; linspace(z(1),0,1025)'; -10]);
@@ -82,7 +84,7 @@ H = H / sum(H);
 
 % Setting both K and f to zero recovers the appendix's hydrostatic
 % eigenproblem, with weight N^2/g and integral(F_j^2) = h_j.
-[solver,g] = paperModeSolver(z_m,numel(j),N2=N2fun,latitude=34.5,rotationRate=0,nEVP=1024);
+[solver,g] = paperModeSolver(z_m,numel(j),N2=N2fun,latitude=site.latitude,rotationRate=0,nEVP=1024);
 [F,G,h] = solver.modesAtWavenumber(0);
 PhiExact = b * (F.^2 * (H ./ h(:)));
 GammaExact = (N0^2 * b/g) * (G.^2 * H);
